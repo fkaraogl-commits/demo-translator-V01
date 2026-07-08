@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Speakeasy Room — Live Tour</title>
 <meta name="theme-color" content="#241026">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/4.3.7/mqtt.min.js"></script>
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <style>
   :root{ --ink:#241026; --purple:#7A1E7E; --berry:#9E1F8F; --magenta:#B01E86; --lilac:#EFE0F0; --lilac2:#F8F1F8; --line:#E4D2E6; --muted:#6E5A72; --rec:#D6197D; --ok:#1E9E63; }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
@@ -137,6 +137,9 @@
 <script>
 (function(){
   const $ = id => document.getElementById(id);
+  // Καθάρισε τυχόν παλιό service worker/cache (από την άλλη εφαρμογή) που μπλοκάρει τη σελίδα online
+  try{ if("serviceWorker" in navigator){ navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{}); } }catch(e){}
+  try{ if(window.caches){ caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{}); } }catch(e){}
   const LANGS = {
     el:{name:"Ελληνικά", stt:"el-GR"}, en:{name:"English", stt:"en-US"},
     fr:{name:"Français", stt:"fr-FR"}, de:{name:"Deutsch", stt:"de-DE"},
