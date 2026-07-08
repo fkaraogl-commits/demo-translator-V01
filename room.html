@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Speakeasy Room — Live Tour</title>
 <meta name="theme-color" content="#241026">
-<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <style>
   :root{ --ink:#241026; --purple:#7A1E7E; --berry:#9E1F8F; --magenta:#B01E86; --lilac:#EFE0F0; --lilac2:#F8F1F8; --line:#E4D2E6; --muted:#6E5A72; --rec:#D6197D; --ok:#1E9E63; }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
@@ -70,6 +69,7 @@
         <div class="role" id="beSpeaker"><div class="ic">🎙️</div><div><div class="t">Είμαι ο ομιλητής</div><div class="d">Δημιουργώ δωμάτιο & εκπέμπω</div></div></div>
         <div class="role" id="beListener"><div class="ic">🎧</div><div><div class="t">Είμαι ακροατής</div><div class="d">Μπαίνω με κωδικό & ακούω</div></div></div>
       </div>
+      <div id="diag" style="margin-top:14px; font-size:12px; color:var(--muted); background:var(--lilac2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; line-height:1.6;">Διαγνωστικά <b>v4</b>: <b id="diagLib">βιβλιοθήκη…</b> · <b id="diagNet">δίκτυο: —</b></div>
     </section>
 
     <!-- SPEAKER -->
@@ -156,27 +156,50 @@
     if($("lisLang")){ $("lisLang").innerHTML=opts; $("lisLang").value="en"; }
   }
   fillLangs();
-  const BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
+  const BROKERS = [
+    "wss://mqtt.eclipseprojects.io/mqtt",       // θύρα 443 — περνά τα περισσότερα firewall
+    "wss://broker.emqx.io:8084/mqtt",
+    "wss://broker.hivemq.com:8884/mqtt",
+    "wss://test.mosquitto.org:8081/mqtt"
+  ];
   const TOPIC = code => "speakeasy/tour/"+code;
 
-  let client=null, role=null, room=null, myLang="en", lastTrans="", brokerIdx=0, connTimer=null;
+  let client=null, role=null, room=null, myLang="en", lastTrans="", brokerIdx=0, connTimer=null, mqttReady=false;
+
+  // ---- Load MQTT library from multiple sources ----
+  const MQTT_SRCS = [
+    "https://cdnjs.cloudflare.com/ajax/libs/mqtt/4.3.7/mqtt.min.js",
+    "https://unpkg.com/mqtt/dist/mqtt.min.js",
+    "https://cdn.jsdelivr.net/npm/mqtt@4/dist/mqtt.min.js"
+  ];
+  function diagLib(txt){ const e=$("diagLib"); if(e) e.textContent=txt; }
+  function diagNet(txt){ const e=$("diagNet"); if(e) e.textContent="δίκτυο: "+txt; }
+  function loadMqtt(i){
+    if(typeof mqtt!=="undefined"){ mqttReady=true; diagLib("βιβλιοθήκη: OK ✓"); return; }
+    if(i>=MQTT_SRCS.length){ diagLib("βιβλιοθήκη: ΑΠΕΤΥΧΕ ✗ (μπλοκάρεται το CDN;)"); return; }
+    const s=document.createElement("script"); s.src=MQTT_SRCS[i];
+    s.onload=()=>{ if(typeof mqtt!=="undefined"){ mqttReady=true; diagLib("βιβλιοθήκη: OK ✓"); } else loadMqtt(i+1); };
+    s.onerror=()=>loadMqtt(i+1);
+    document.head.appendChild(s);
+  }
+  loadMqtt(0);
 
   // ---- MQTT connect (με εφεδρικούς servers) ----
   function connect(){
-    if(typeof mqtt === "undefined"){ setConnState("err","χωρίς δίκτυο"); return; }
+    if(!mqttReady || typeof mqtt==="undefined"){ setConnState("err","χωρίς βιβλιοθήκη"); diagNet("η βιβλιοθήκη δεν φόρτωσε"); return; }
     brokerIdx=0; tryBroker();
   }
   function tryBroker(){
     const url = BROKERS[brokerIdx];
-    if(!url){ setConnState("err","αποτυχία σύνδεσης"); return; }
-    setConnState("wait","σύνδεση…");
+    if(!url){ setConnState("err","αποτυχία σύνδεσης"); diagNet("απέτυχαν όλοι οι servers ✗"); return; }
+    setConnState("wait","σύνδεση…"); diagNet("δοκιμή "+url.split("/")[2]+" …");
     try{
       client = mqtt.connect(url, { clientId:"se_"+Math.random().toString(16).slice(2), reconnectPeriod:0, connectTimeout:7000 });
       connTimer = setTimeout(()=>{ try{ client.end(true); }catch(e){} brokerIdx++; tryBroker(); }, 7000);
-      client.on("connect", ()=>{ clearTimeout(connTimer); setConnState("ok","συνδεδεμένο"); if(role==="listener" && room){ client.subscribe(TOPIC(room)); } });
+      client.on("connect", ()=>{ clearTimeout(connTimer); setConnState("ok","συνδεδεμένο"); diagNet("συνδεδεμένο ✓ (server "+(brokerIdx+1)+")"); if(role==="listener" && room){ client.subscribe(TOPIC(room)); } });
       client.on("message", (t,payload)=>{ try{ onMessage(JSON.parse(payload.toString())); }catch(e){} });
       client.on("error", ()=>{});
-      client.on("close", ()=>{ /* trial phase handles fallback */ });
+      client.on("close", ()=>{});
     }catch(e){ clearTimeout(connTimer); brokerIdx++; setTimeout(tryBroker, 400); }
   }
   function setConnState(state, label){
