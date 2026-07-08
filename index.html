@@ -3,205 +3,368 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Speakeasy Translate (Free)</title>
+<title>Speakeasy Room — Live Tour</title>
 <meta name="theme-color" content="#241026">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Speakeasy">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/icons/icon-192.png">
 <style>
-  :root{
-    --ink:#241026; --purple:#7A1E7E; --berry:#9E1F8F; --magenta:#B01E86;
-    --lilac:#EFE0F0; --lilac2:#F8F1F8; --line:#E4D2E6; --muted:#6E5A72; --rec:#D6197D;
-  }
+  :root{ --ink:#241026; --purple:#7A1E7E; --berry:#9E1F8F; --magenta:#B01E86; --lilac:#EFE0F0; --lilac2:#F8F1F8; --line:#E4D2E6; --muted:#6E5A72; --rec:#D6197D; --ok:#1E9E63; }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0; height:100%;}
   body{ font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif; background:#EDE7EE; color:var(--ink); display:flex; justify-content:center; }
   .app{ width:100%; max-width:480px; background:#fff; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; }
-  header{ background:var(--ink); color:#fff; padding:calc(14px + env(safe-area-inset-top)) 20px 14px; }
-  .brand{ font-weight:800; letter-spacing:1px; font-size:19px; }
+  header{ background:var(--ink); color:#fff; padding:calc(14px + env(safe-area-inset-top)) 20px 14px; display:flex; justify-content:space-between; align-items:center; }
+  .brand{ font-weight:800; letter-spacing:1px; font-size:18px; }
   .brand span{ color:#E68FCF; }
   .brand small{ display:block; font-size:8px; letter-spacing:3px; color:#C9A6CC; font-weight:600; margin-top:2px; }
-
-  .dir{ display:flex; align-items:center; justify-content:center; gap:12px; padding:14px 16px; background:var(--lilac2); border-bottom:1px solid var(--line); }
-  .lang{ font-weight:700; font-size:15px; min-width:96px; text-align:center; }
-  .lang small{ display:block; font-size:11px; color:var(--muted); font-weight:500; }
-  .swap{ border:1px solid var(--line); background:#fff; color:var(--purple); width:42px; height:42px; border-radius:50%; font-size:19px; cursor:pointer; }
-  .swap:active{ transform:scale(.92); }
-
-  .voice{ padding:12px 16px 2px; }
-  .voice label{ font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.5px; }
-  .voice select{ width:100%; margin-top:5px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; font-size:14px; background:#fff; color:var(--ink); }
-
-  main{ flex:1; padding:12px 20px 18px; display:flex; flex-direction:column; gap:13px; }
-  .box{ border:1px solid var(--line); border-radius:14px; padding:14px 16px; min-height:66px; }
-  .box .tag{ font-size:10px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:6px; }
-  .box .txt{ font-size:17px; line-height:1.4; }
-  .box.src{ background:var(--lilac2); }
-  .box.tgt{ background:#fff; border-left:4px solid var(--magenta); }
-  .box.tgt .txt{ font-weight:600; }
-  .interim{ color:var(--muted); font-style:italic; }
-
+  .conn{ font-size:11px; padding:4px 10px; border-radius:20px; background:#3a2450; color:#C9A6CC; }
+  .conn.ok{ background:#173d2a; color:#7DE0A6; }
+  main{ flex:1; padding:20px; display:flex; flex-direction:column; gap:16px; }
+  h2{ font-size:16px; margin:0; color:var(--purple); }
+  p.sub{ font-size:13px; color:var(--muted); margin:0; }
+  .card{ border:1px solid var(--line); border-radius:14px; padding:16px; background:var(--lilac2); }
+  label{ font-size:11px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); font-weight:700; }
+  select, input{ width:100%; margin-top:6px; padding:12px; border:1px solid var(--line); border-radius:10px; font-size:16px; background:#fff; color:var(--ink); }
+  .btn{ border:none; border-radius:12px; padding:15px; font-size:16px; font-weight:700; cursor:pointer; width:100%; }
+  .btn.primary{ background:linear-gradient(135deg,var(--purple),var(--magenta)); color:#fff; }
+  .btn.ghost{ background:#fff; border:1px solid var(--line); color:var(--purple); }
+  .roles{ display:flex; flex-direction:column; gap:12px; }
+  .role{ display:flex; align-items:center; gap:14px; padding:18px; border:1px solid var(--line); border-radius:16px; background:#fff; cursor:pointer; }
+  .role .ic{ font-size:30px; }
+  .role .t{ font-weight:700; font-size:16px; }
+  .role .d{ font-size:12px; color:var(--muted); }
+  .code{ font-family:"Courier New",monospace; font-size:34px; font-weight:800; letter-spacing:8px; color:var(--ink); text-align:center; }
+  .mic{ width:120px; height:120px; border-radius:50%; border:none; cursor:pointer; background:linear-gradient(135deg,var(--purple),var(--magenta)); color:#fff; box-shadow:0 8px 24px rgba(176,30,134,.35); display:flex; align-items:center; justify-content:center; user-select:none; touch-action:none; font-size:34px; margin:0 auto; }
+  .mic.rec{ background:linear-gradient(135deg,#E01A82,#8E1B5B); animation:pulse 1s infinite; }
+  @keyframes pulse{ 0%,100%{box-shadow:0 0 0 0 rgba(214,25,125,.45);} 50%{box-shadow:0 0 0 16px rgba(214,25,125,0);} }
   .status{ text-align:center; font-size:13px; color:var(--muted); min-height:18px; }
   .status.rec{ color:var(--rec); font-weight:700; }
   .status.busy{ color:var(--purple); font-weight:600; }
-
-  .mic-wrap{ display:flex; flex-direction:column; align-items:center; gap:10px; padding:2px 0 8px; }
-  .mic{ width:126px; height:126px; border-radius:50%; border:none; cursor:pointer; background:linear-gradient(135deg,var(--purple),var(--magenta)); color:#fff; box-shadow:0 8px 24px rgba(176,30,134,.35); display:flex; align-items:center; justify-content:center; user-select:none; touch-action:none; transition:transform .08s ease; }
-  .mic .ico{ font-size:36px; }
-  .mic:active{ transform:scale(.95); }
-  .mic.rec{ background:linear-gradient(135deg,#E01A82,#8E1B5B); animation:pulse 1s infinite; }
-  .mic.disabled{ background:#C9BBCC; box-shadow:none; }
-  @keyframes pulse{ 0%,100%{box-shadow:0 0 0 0 rgba(214,25,125,.45);} 50%{box-shadow:0 0 0 18px rgba(214,25,125,0);} }
-  .hint{ font-size:12px; color:var(--muted); text-align:center; }
-
+  .bubble{ border:1px solid var(--line); border-radius:14px; padding:14px; background:#fff; }
+  .bubble .tag{ font-size:10px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:5px; }
+  .bubble.tgt{ border-left:4px solid var(--magenta); }
+  .bubble .txt{ font-size:17px; line-height:1.4; }
+  .bubble.tgt .txt{ font-weight:600; }
   .row{ display:flex; gap:8px; }
-  .row input{ flex:1; padding:12px; border:1px solid var(--line); border-radius:10px; font-size:16px; }
-  .row button{ padding:0 16px; border:none; border-radius:10px; background:var(--purple); color:#fff; font-weight:600; cursor:pointer; }
-  .replay{ align-self:center; border:1px solid var(--line); background:#fff; color:var(--purple); border-radius:20px; padding:8px 18px; font-size:13px; font-weight:600; cursor:pointer; }
-  .replay[disabled]{ opacity:.4; }
-
-  footer{ padding:12px 20px calc(16px + env(safe-area-inset-bottom)); font-size:11px; color:var(--muted); line-height:1.5; border-top:1px solid var(--line); background:var(--lilac2); }
+  .row input{ margin-top:0; }
+  .row .btn{ width:auto; padding:0 18px; }
+  .hide{ display:none !important; }
+  footer{ padding:14px 20px calc(16px + env(safe-area-inset-bottom)); font-size:11px; color:var(--muted); border-top:1px solid var(--line); background:var(--lilac2); line-height:1.5; }
 </style>
 </head>
 <body>
 <div class="app">
-  <header><div class="brand">SPEAK<span>EASY</span><small>LIVE TRANSLATION · FREE</small></div></header>
-
-  <div class="dir">
-    <div class="lang" id="fromLang"></div>
-    <button class="swap" id="swap" title="Αντιστροφή">⇄</button>
-    <div class="lang" id="toLang"></div>
-  </div>
-
-  <div class="voice">
-    <label for="voiceSel">Φωνή (του επισκέπτη)</label>
-    <select id="voiceSel"></select>
-  </div>
+  <header>
+    <div style="display:flex; align-items:center; gap:10px">
+      <button id="backBtn" class="hide" style="background:#3a2450; color:#E68FCF; border:none; width:34px; height:34px; border-radius:50%; font-size:18px; cursor:pointer">←</button>
+      <div class="brand">SPEAK<span>EASY</span><small>TOUR ROOM</small></div>
+    </div>
+    <div class="conn" id="conn">σύνδεση…</div>
+  </header>
 
   <main>
-    <div class="mic-wrap">
-      <button class="mic" id="mic"><span class="ico">🎤</span></button>
-      <div class="hint" id="micHint">Κράτα πατημένο & μίλα — άφησέ το για μετάφραση</div>
-    </div>
+    <!-- ROLE -->
+    <section id="roleScreen">
+      <h2>Τι θέλεις να κάνεις;</h2>
+      <p class="sub">Απλή μετάφραση για δύο, ή δωμάτιο ξενάγησης για πολλούς.</p>
+      <div class="roles" style="margin-top:8px">
+        <div class="role" id="beSolo"><div class="ic">🔁</div><div><div class="t">Απλή μετάφραση</div><div class="d">Εγώ ↔ επισκέπτης, στην ίδια συσκευή</div></div></div>
+        <div class="role" id="beSpeaker"><div class="ic">🎙️</div><div><div class="t">Δωμάτιο — Ομιλητής</div><div class="d">Δημιουργώ δωμάτιο & εκπέμπω</div></div></div>
+        <div class="role" id="beListener"><div class="ic">🎧</div><div><div class="t">Δωμάτιο — Ακροατής</div><div class="d">Μπαίνω με κωδικό & ακούω</div></div></div>
+      </div>
+      <div id="diag" style="margin-top:14px; font-size:12px; color:var(--muted); background:var(--lilac2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; line-height:1.6;">Διαγνωστικά <b>v5</b>: <b id="diagLib">βιβλιοθήκη…</b> · <b id="diagNet">δίκτυο: —</b></div>
+    </section>
 
-    <div class="status" id="status">Έτοιμο</div>
+    <!-- SOLO (απλή μετάφραση) -->
+    <section id="soloScreen" class="hide">
+      <div class="dir">
+        <div class="lang"><label>Μιλάω στα</label><select id="soloFrom"></select></div>
+        <button class="swap" id="soloSwap" title="Αντιστροφή">⇄</button>
+        <div class="lang"><label>Μετάφραση στα</label><select id="soloTo"></select></div>
+      </div>
+      <button class="mic" id="soloMic" style="margin-top:14px">🎙️</button>
+      <div class="status" id="soloStatus" style="margin-top:10px">Κράτα πατημένο & μίλα</div>
+      <div class="bubble" style="margin-top:8px"><div class="tag">Εσύ είπες</div><div class="txt" id="soloOrig">—</div></div>
+      <div class="bubble tgt" style="margin-top:10px"><div class="tag">Μετάφραση</div><div class="txt" id="soloTrans">—</div></div>
+      <button class="btn ghost" id="soloReplay" style="margin-top:12px">▶ Άκουσε ξανά</button>
+      <div class="row" style="margin-top:12px">
+        <input id="soloType" placeholder="…ή γράψε & πάτα Μετάφρασε">
+      </div>
+      <button class="btn primary" id="soloSend" style="margin-top:8px">Μετάφρασε</button>
+      <button class="btn ghost" id="soloBack" style="margin-top:6px">← Πίσω</button>
+    </section>
 
-    <div class="box src"><div class="tag" id="srcTag"></div><div class="txt" id="srcTxt">—</div></div>
-    <div class="box tgt"><div class="tag" id="tgtTag"></div><div class="txt" id="tgtTxt">—</div></div>
+    <!-- SPEAKER -->
+    <section id="speakerScreen" class="hide">
+      <div class="card" style="text-align:center">
+        <label>Κωδικός δωματίου</label>
+        <div class="code" id="roomCode">----</div>
+        <p class="sub">Δώσ' τον στους επισκέπτες για να μπουν.</p>
+      </div>
+      <div>
+        <label>Το όνομά σου (ομιλητής)</label>
+        <input id="spkName" placeholder="π.χ. Μαρία" maxlength="24">
+      </div>
+      <div>
+        <label>Μιλάω στα</label>
+        <select id="spkLang">
+          <option value="el">Ελληνικά</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+      <button class="mic" id="spkMic">🎙️</button>
+      <div class="status" id="spkStatus">Κράτα πατημένο & μίλα</div>
+      <div class="bubble"><div class="tag">Τελευταίο που στάλθηκε</div><div class="txt" id="spkSent">—</div></div>
+      <textarea id="spkType" rows="3" placeholder="…ή γράψε & στείλε (Enter για αποστολή, Shift+Enter για νέα γραμμή)" style="width:100%; margin-top:0; padding:12px; border:1px solid var(--line); border-radius:10px; font-size:17px; font-family:inherit; line-height:1.4; resize:vertical; min-height:96px;"></textarea>
+      <button class="btn primary" id="spkSend" style="margin-top:8px">Στείλε</button>
+      <button class="btn ghost" id="spkBack" style="margin-top:6px">← Αλλαγή ρόλου</button>
+    </section>
 
-    <button class="replay" id="replay" disabled>▶ Άκουσε ξανά</button>
-
-    <div class="row">
-      <input id="typed" placeholder="…ή πληκτρολόγησε εδώ">
-      <button id="typedBtn">Μετάφρασε</button>
-    </div>
+    <!-- LISTENER -->
+    <section id="listenerScreen" class="hide">
+      <div id="joinBox">
+        <div class="card">
+          <label>Κωδικός δωματίου</label>
+          <input id="joinCode" inputmode="numeric" placeholder="π.χ. 1234" maxlength="6">
+          <label style="display:block; margin-top:14px">Θέλω να ακούω στα</label>
+          <select id="lisLang">
+            <option value="en">English</option>
+            <option value="el">Ελληνικά</option>
+            <option value="fr">Français</option>
+            <option value="de">Deutsch</option>
+            <option value="it">Italiano</option>
+            <option value="es">Español</option>
+          </select>
+        </div>
+        <button class="btn primary" id="joinBtn" style="margin-top:14px">🎧 Μπες & ενεργοποίησε ήχο</button>
+        <p class="sub" style="margin-top:8px">Το «μπες» ενεργοποιεί τον ήχο στη συσκευή σου.</p>
+      </div>
+      <div id="liveBox" class="hide">
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center">
+          <div><label>Δωμάτιο</label><div style="font-weight:700; font-size:18px" id="lisRoom">----</div></div>
+          <div style="text-align:right"><label>Γλώσσα</label><div style="font-weight:700; font-size:18px" id="lisLangShow">EN</div></div>
+        </div>
+        <div class="status" id="lisStatus" style="margin-top:12px">Αναμονή για ομιλητή…</div>
+        <div class="bubble" style="margin-top:8px"><div class="tag" id="lisWho">Ο ομιλητής είπε</div><div class="txt" id="lisOrig">—</div></div>
+        <div class="bubble tgt" style="margin-top:10px"><div class="tag" id="lisTag">Μετάφραση</div><div class="txt" id="lisTrans">—</div></div>
+        <button class="btn ghost" id="lisReplay" style="margin-top:12px">▶ Άκουσε ξανά</button>
+      </div>
+      <button class="btn ghost" id="lisBack" style="margin-top:14px">← Αλλαγή ρόλου</button>
+    </section>
   </main>
 
-  <footer>
-    <b>Δωρεάν έκδοση</b> — αναγνώριση & φωνή από τον browser, μετάφραση από MyMemory. Το μικρόφωνο δουλεύει σε <b>Chrome / Android</b>· σε iPhone χρησιμοποίησε το πεδίο κειμένου.
-  </footer>
+  <footer id="foot">Demo δικτύου: ο ομιλητής εκπέμπει κείμενο· κάθε ακροατής μεταφράζει & εκφωνεί τοπικά στη γλώσσα του. Δουλεύει σε Android/Chrome & desktop· σε iPhone ο ακροατής ίσως χρειαστεί ένα άγγιγμα για ήχο.</footer>
 </div>
 
 <script>
 (function(){
   const $ = id => document.getElementById(id);
-  const LANGS = { el:{name:"Ελληνικά", stt:"el-GR", mm:"el"}, en:{name:"English", stt:"en-US", mm:"en"} };
-  let from="el", to="en", lastTranslation="";
-
-  function refreshDir(){
-    $("fromLang").innerHTML = LANGS[from].name + "<small>ο ξεναγός</small>";
-    $("toLang").innerHTML   = LANGS[to].name + "<small>ο επισκέπτης</small>";
-    $("srcTag").textContent = "Ξεναγός (" + LANGS[from].name + ")";
-    $("tgtTag").textContent = "Μετάφραση (" + LANGS[to].name + ")";
-    populateVoices();
+  // Καθάρισε τυχόν παλιό service worker/cache (από την άλλη εφαρμογή) που μπλοκάρει τη σελίδα online
+  try{ if("serviceWorker" in navigator){ navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{}); } }catch(e){}
+  try{ if(window.caches){ caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{}); } }catch(e){}
+  const LANGS = {
+    el:{name:"Ελληνικά", stt:"el-GR"}, en:{name:"English", stt:"en-US"},
+    fr:{name:"Français", stt:"fr-FR"}, de:{name:"Deutsch", stt:"de-DE"},
+    it:{name:"Italiano", stt:"it-IT"}, es:{name:"Español", stt:"es-ES"},
+    pt:{name:"Português", stt:"pt-PT"}, ru:{name:"Русский", stt:"ru-RU"},
+    nl:{name:"Nederlands", stt:"nl-NL"}, pl:{name:"Polski", stt:"pl-PL"},
+    tr:{name:"Türkçe", stt:"tr-TR"}, ar:{name:"العربية", stt:"ar-SA"},
+    zh:{name:"中文", stt:"zh-CN"}, ja:{name:"日本語", stt:"ja-JP"}
+  };
+  const NAMES = Object.fromEntries(Object.entries(LANGS).map(([k,v])=>[k,v.name]));
+  function fillLangs(){
+    const opts = Object.entries(LANGS).map(([k,v])=>'<option value="'+k+'">'+v.name+'</option>').join("");
+    if($("spkLang")){ $("spkLang").innerHTML=opts; $("spkLang").value="el"; }
+    if($("lisLang")){ $("lisLang").innerHTML=opts; $("lisLang").value="en"; }
+    if($("soloFrom")){ $("soloFrom").innerHTML=opts; $("soloFrom").value="el"; }
+    if($("soloTo")){ $("soloTo").innerHTML=opts; $("soloTo").value="en"; }
   }
-  function setStatus(m,c){ const s=$("status"); s.textContent=m; s.className="status"+(c?" "+c:""); }
-  $("swap").onclick=()=>{ [from,to]=[to,from]; refreshDir(); $("srcTxt").textContent="—"; $("tgtTxt").textContent="—"; };
+  fillLangs();
+  const BROKERS = [
+    "wss://mqtt.eclipseprojects.io/mqtt",       // θύρα 443 — περνά τα περισσότερα firewall
+    "wss://broker.emqx.io:8084/mqtt",
+    "wss://broker.hivemq.com:8884/mqtt",
+    "wss://test.mosquitto.org:8081/mqtt"
+  ];
+  const TOPIC = code => "speakeasy/tour/"+code;
 
-  // ---- Voices (browser TTS) ----
-  let voices=[];
-  function loadVoices(){ voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; populateVoices(); }
-  if(window.speechSynthesis){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
-  function populateVoices(){
-    const sel=$("voiceSel"); if(!sel) return;
-    const pfx=LANGS[to].mm;
-    const list=voices.filter(v=>v.lang && v.lang.toLowerCase().startsWith(pfx));
-    const prev=sel.value;
-    sel.innerHTML="";
-    if(!list.length){
-      const o=document.createElement("option"); o.value=""; o.textContent="(προεπιλεγμένη φωνή συσκευής)"; sel.appendChild(o); return;
-    }
-    list.forEach(v=>{ const o=document.createElement("option"); o.value=v.name; o.textContent=v.name+" — "+v.lang; sel.appendChild(o); });
-    if([...sel.options].some(o=>o.value===prev)) sel.value=prev;
+  let client=null, role=null, room=null, myLang="en", lastTrans="", brokerIdx=0, connTimer=null, mqttReady=false;
+
+  // ---- Load MQTT library from multiple sources ----
+  const MQTT_SRCS = [
+    "https://cdnjs.cloudflare.com/ajax/libs/mqtt/4.3.7/mqtt.min.js",
+    "https://unpkg.com/mqtt/dist/mqtt.min.js",
+    "https://cdn.jsdelivr.net/npm/mqtt@4/dist/mqtt.min.js"
+  ];
+  function diagLib(txt){ const e=$("diagLib"); if(e) e.textContent=txt; }
+  function diagNet(txt){ const e=$("diagNet"); if(e) e.textContent="δίκτυο: "+txt; }
+  function loadMqtt(i){
+    if(typeof mqtt!=="undefined"){ mqttReady=true; diagLib("βιβλιοθήκη: OK ✓"); return; }
+    if(i>=MQTT_SRCS.length){ diagLib("βιβλιοθήκη: ΑΠΕΤΥΧΕ ✗ (μπλοκάρεται το CDN;)"); return; }
+    const s=document.createElement("script"); s.src=MQTT_SRCS[i];
+    s.onload=()=>{ if(typeof mqtt!=="undefined"){ mqttReady=true; diagLib("βιβλιοθήκη: OK ✓"); } else loadMqtt(i+1); };
+    s.onerror=()=>loadMqtt(i+1);
+    document.head.appendChild(s);
   }
-  function speak(text){
-    if(!window.speechSynthesis) return;
-    speechSynthesis.cancel();
+  loadMqtt(0);
+
+  // ---- MQTT connect (με εφεδρικούς servers) ----
+  function connect(){
+    if(!mqttReady || typeof mqtt==="undefined"){ setConnState("err","χωρίς βιβλιοθήκη"); diagNet("η βιβλιοθήκη δεν φόρτωσε"); return; }
+    brokerIdx=0; tryBroker();
+  }
+  function tryBroker(){
+    const url = BROKERS[brokerIdx];
+    if(!url){ setConnState("err","αποτυχία σύνδεσης"); diagNet("απέτυχαν όλοι οι servers ✗"); return; }
+    setConnState("wait","σύνδεση…"); diagNet("δοκιμή "+url.split("/")[2]+" …");
+    try{
+      client = mqtt.connect(url, { clientId:"se_"+Math.random().toString(16).slice(2), reconnectPeriod:0, connectTimeout:7000 });
+      connTimer = setTimeout(()=>{ try{ client.end(true); }catch(e){} brokerIdx++; tryBroker(); }, 7000);
+      client.on("connect", ()=>{ clearTimeout(connTimer); setConnState("ok","συνδεδεμένο"); diagNet("συνδεδεμένο ✓ (server "+(brokerIdx+1)+")"); if(role==="listener" && room){ client.subscribe(TOPIC(room)); } });
+      client.on("message", (t,payload)=>{ try{ onMessage(JSON.parse(payload.toString())); }catch(e){} });
+      client.on("error", ()=>{});
+      client.on("close", ()=>{});
+    }catch(e){ clearTimeout(connTimer); brokerIdx++; setTimeout(tryBroker, 400); }
+  }
+  function setConnState(state, label){
+    const c=$("conn"); c.textContent=label;
+    c.className="conn"+(state==="ok"?" ok":"");
+  }
+  function setConn(ok){ setConnState(ok?"ok":"wait", ok?"συνδεδεμένο":"σύνδεση…"); }
+
+  // ---- Role selection ----
+  $("beSolo").onclick=()=>{ role="solo"; fillLangs(); show("soloScreen"); };
+  $("beSpeaker").onclick=()=>{ role="speaker"; room=String(Math.floor(1000+Math.random()*9000)); $("roomCode").textContent=room; fillLangs(); show("speakerScreen"); connect(); };
+  $("beListener").onclick=()=>{ role="listener"; fillLangs(); show("listenerScreen"); };
+  function show(id){
+    ["roleScreen","soloScreen","speakerScreen","listenerScreen"].forEach(s=>$(s).classList.toggle("hide", s!==id));
+    $("backBtn").classList.toggle("hide", id==="roleScreen");
+  }
+  function goHome(){
+    try{ if(client){ client.end(true); } }catch(e){}
+    client=null; role=null; room=null; lastTrans="";
+    try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+    // reset listener UI back to the join step
+    $("joinBox").classList.remove("hide"); $("liveBox").classList.add("hide");
+    $("lisOrig").textContent="—"; $("lisTrans").textContent="—";
+    // reset speaker UI
+    $("spkSent").textContent="—"; $("spkStatus").textContent="Κράτα πατημένο & μίλα"; $("spkStatus").className="status";
+    // reset solo UI
+    if($("soloOrig")){ $("soloOrig").textContent="—"; $("soloTrans").textContent="—"; $("soloStatus").textContent="Κράτα πατημένο & μίλα"; $("soloStatus").className="status"; }
+    setConn(false);
+    show("roleScreen");
+  }
+  $("backBtn").onclick=goHome;
+  $("spkBack").onclick=goHome;
+  $("lisBack").onclick=goHome;
+
+  // ---- Translation (MyMemory, free) ----
+  async function translate(text, from, to){
+    if(from===to) return text;
+    const url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(text)+"&langpair="+from+"|"+to;
+    const r=await fetch(url); const d=await r.json();
+    return (d && d.responseData && d.responseData.translatedText) ? d.responseData.translatedText : text;
+  }
+  // ---- TTS ----
+  let voices=[]; function loadV(){ voices = window.speechSynthesis?speechSynthesis.getVoices():[]; }
+  if(window.speechSynthesis){ loadV(); speechSynthesis.onvoiceschanged=loadV; }
+  function speak(text, lang){
+    if(!window.speechSynthesis) return; speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text);
-    const name=$("voiceSel").value;
-    const v=voices.find(v=>v.name===name);
-    if(v){ u.voice=v; u.lang=v.lang; } else { u.lang = to==="el"?"el-GR":"en-US"; }
+    const v=voices.find(v=>v.lang && v.lang.toLowerCase().startsWith(lang));
+    if(v){ u.voice=v; u.lang=v.lang; } else { u.lang=lang; }
     speechSynthesis.speak(u);
   }
-  $("replay").onclick=()=>{ if(lastTranslation) speak(lastTranslation); };
 
-  // ---- Translation (MyMemory, free, no key) ----
-  async function translate(text){
-    // Προαιρετικά: πρόσθεσε &de=email@σου για μεγαλύτερο δωρεάν όριο (50k λέξεις/ημέρα).
-    const url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(text)+"&langpair="+LANGS[from].mm+"|"+LANGS[to].mm;
-    const r=await fetch(url);
-    const d=await r.json();
-    const out=(d && d.responseData && d.responseData.translatedText) ? d.responseData.translatedText : "";
-    if(!out) throw new Error("no translation");
-    return out;
+  // ================= SPEAKER =================
+  function publish(text, src){
+    if(!client || !text.trim()) return;
+    const name = ($("spkName").value || "").trim() || "Ομιλητής";
+    client.publish(TOPIC(room), JSON.stringify({ text:text.trim(), src, name }));
+    $("spkSent").textContent = text.trim();
   }
+  $("spkSend").onclick=()=>{ const v=$("spkType").value; if(v.trim()){ publish(v, $("spkLang").value); $("spkType").value=""; } };
+  $("spkType").addEventListener("keydown",e=>{ if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); $("spkSend").click(); } });
 
-  async function translateSpeak(sourceText){
-    $("tgtTxt").textContent="…"; $("replay").disabled=true; setStatus("Μετάφραση…","busy");
-    try{
-      const translated=await translate(sourceText);
-      $("tgtTxt").textContent=translated; lastTranslation=translated; $("replay").disabled=false;
-      setStatus("▶ Φωνή…","busy"); speak(translated); setTimeout(()=>setStatus("Έτοιμο"),700);
-    }catch(e){ $("tgtTxt").textContent="—"; setStatus("Σφάλμα μετάφρασης — ξαναδοκίμασε."); }
-  }
-
-  // Typed fallback
-  $("typedBtn").onclick=()=>{ const v=$("typed").value.trim(); if(!v) return; $("srcTxt").textContent=v; $("typed").value=""; translateSpeak(v); };
-  $("typed").addEventListener("keydown",e=>{ if(e.key==="Enter") $("typedBtn").click(); });
-
-  // ---- Speech-to-text (browser, free) ----
+  // speaker STT (browser)
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const mic=$("mic"); let recog=null, holding=false, finalText="";
-  if(!SR){
-    mic.classList.add("disabled");
-    $("micHint").innerHTML="Το μικρόφωνο δεν υποστηρίζεται εδώ — <b>χρησιμοποίησε το πεδίο κειμένου</b> (π.χ. σε iPhone).";
-  } else {
-    function makeRecog(){
-      const r=new SR(); r.lang=LANGS[from].stt; r.interimResults=true; r.continuous=true;
-      r.onresult=ev=>{ let interim="";
-        for(let i=ev.resultIndex;i<ev.results.length;i++){ const t=ev.results[i][0].transcript;
-          if(ev.results[i].isFinal) finalText+=t+" "; else interim+=t; }
-        $("srcTxt").innerHTML=(finalText||"")+(interim?"<span class='interim'>"+interim+"</span>":""); };
-      r.onerror=e=>{ if(e.error==="not-allowed"||e.error==="service-not-allowed"){ setStatus("Το μικρόφωνο μπλοκαρίστηκε — γράψε στο πεδίο κειμένου.",""); } };
-      return r;
-    }
-    function start(){ if(holding)return; holding=true; finalText="";
-      $("srcTxt").textContent=""; $("tgtTxt").textContent="—";
-      try{ recog=makeRecog(); recog.start(); mic.classList.add("rec"); setStatus("● Ακούω…","rec"); }catch(e){ holding=false; } }
-    function stop(){ if(!holding)return; holding=false; mic.classList.remove("rec"); setStatus("Επεξεργασία…","busy");
-      try{ recog&&recog.stop(); }catch(e){}
-      setTimeout(()=>{ const t=(finalText||$("srcTxt").textContent||"").trim(); if(t) translateSpeak(t); else setStatus("Δεν άκουσα κάτι — ξαναδοκίμασε."); },350); }
-    mic.addEventListener("pointerdown",e=>{ e.preventDefault(); start(); });
-    mic.addEventListener("pointerup",e=>{ e.preventDefault(); stop(); });
-    mic.addEventListener("pointerleave",()=>{ if(holding) stop(); });
-    mic.addEventListener("pointercancel",()=>{ if(holding) stop(); });
-    mic.addEventListener("contextmenu",e=>e.preventDefault());
+  const spkMic=$("spkMic");
+  if(!SR){ $("spkStatus").textContent="Το μικρόφωνο δεν υποστηρίζεται εδώ — γράψε & στείλε."; }
+  else{
+    let recog=null, holding=false, finalText="";
+    function mk(){ const r=new SR(); r.lang = (LANGS[$("spkLang").value]||{}).stt || "en-US"; r.interimResults=true; r.continuous=true;
+      r.onresult=ev=>{ let itm=""; for(let i=ev.resultIndex;i<ev.results.length;i++){ const t=ev.results[i][0].transcript; if(ev.results[i].isFinal) finalText+=t+" "; else itm+=t; } $("spkStatus").textContent="● "+(finalText||itm); };
+      r.onerror=e=>{ holding=false; spkMic.classList.remove("rec"); $("spkStatus").className="status";
+        if(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="network"){ $("spkStatus").textContent="Το μικρόφωνο θέλει https (online) — τοπικά χρησιμοποίησε «γράψε & στείλε»."; }
+        else { $("spkStatus").textContent="Σφάλμα μικροφώνου — γράψε & στείλε."; } };
+      return r; }
+    function st(){ if(holding)return; holding=true; finalText=""; try{ recog=mk(); recog.start(); spkMic.classList.add("rec"); $("spkStatus").className="status rec"; $("spkStatus").textContent="● Ακούω…"; }catch(e){ holding=false; } }
+    function sp(){ if(!holding)return; holding=false; spkMic.classList.remove("rec"); $("spkStatus").className="status"; try{ recog&&recog.stop(); }catch(e){}
+      setTimeout(()=>{ const t=finalText.trim(); if(t){ publish(t, $("spkLang").value); $("spkStatus").textContent="Στάλθηκε ✓"; } else $("spkStatus").textContent="Κράτα πατημένο & μίλα"; },300); }
+    spkMic.addEventListener("pointerdown",e=>{ e.preventDefault(); st(); });
+    spkMic.addEventListener("pointerup",e=>{ e.preventDefault(); sp(); });
+    spkMic.addEventListener("pointerleave",()=>{ if(holding) sp(); });
   }
 
-  refreshDir();
-  if("serviceWorker" in navigator){ window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{})); }
+  // ================= LISTENER =================
+  $("joinBtn").onclick=()=>{
+    const code=$("joinCode").value.trim(); if(!/^\d{3,6}$/.test(code)){ alert("Γράψε έγκυρο κωδικό (αριθμοί)."); return; }
+    room=code; myLang=$("lisLang").value;
+    // unlock audio (iOS): speak an empty utterance within this tap
+    try{ const u=new SpeechSynthesisUtterance(" "); speechSynthesis.speak(u); }catch(e){}
+    $("lisRoom").textContent=room; $("lisLangShow").textContent=myLang.toUpperCase(); $("lisTag").textContent="Μετάφραση ("+NAMES[myLang]+")";
+    $("joinBox").classList.add("hide"); $("liveBox").classList.remove("hide");
+    connect();
+    if(client && client.connected){ client.subscribe(TOPIC(room)); }
+  };
+  $("lisReplay").onclick=()=>{ if(lastTrans) speak(lastTrans, myLang); };
+
+  async function onMessage(msg){
+    if(role!=="listener") return;
+    $("lisWho").textContent = (msg.name || "Ομιλητής") + " είπε";
+    $("lisOrig").textContent = msg.text;
+    $("lisStatus").textContent="Μετάφραση…"; $("lisStatus").className="status busy";
+    try{
+      const tr = await translate(msg.text, msg.src, myLang);
+      $("lisTrans").textContent = tr; lastTrans=tr;
+      $("lisStatus").textContent="▶"; speak(tr, myLang);
+      setTimeout(()=>{ $("lisStatus").textContent="Ακούω τον ομιλητή…"; $("lisStatus").className="status"; },700);
+    }catch(e){ $("lisStatus").textContent="Σφάλμα μετάφρασης"; }
+  }
+  // ================= SOLO (απλή μετάφραση) =================
+  let soloLast="", soloLastLang="en";
+  $("soloSwap").onclick=()=>{ const a=$("soloFrom").value, b=$("soloTo").value; $("soloFrom").value=b; $("soloTo").value=a; };
+  $("soloReplay").onclick=()=>{ if(soloLast) speak(soloLast, soloLastLang); };
+  async function soloRun(text){
+    if(!text || !text.trim()) return;
+    const from=$("soloFrom").value, to=$("soloTo").value;
+    $("soloOrig").textContent=text; $("soloTrans").textContent="…"; $("soloReplay").disabled=true;
+    $("soloStatus").textContent="Μετάφραση…"; $("soloStatus").className="status busy";
+    try{
+      const tr=await translate(text, from, to);
+      $("soloTrans").textContent=tr; soloLast=tr; soloLastLang=to; $("soloReplay").disabled=false;
+      $("soloStatus").textContent="▶"; speak(tr, to);
+      setTimeout(()=>{ $("soloStatus").textContent="Κράτα πατημένο & μίλα"; $("soloStatus").className="status"; },700);
+    }catch(e){ $("soloTrans").textContent="—"; $("soloStatus").textContent="Σφάλμα μετάφρασης"; }
+  }
+  $("soloSend").onclick=()=>{ const v=$("soloType").value; if(v.trim()){ soloRun(v); $("soloType").value=""; } };
+  $("soloType").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); $("soloSend").click(); } });
+  (function(){
+    const SR2 = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const m=$("soloMic");
+    if(!SR2){ m.classList.add("disabled"); $("soloStatus").textContent="Μικρόφωνο μη διαθέσιμο εδώ — γράψε & Μετάφρασε."; return; }
+    let rec=null, hold=false, fin="";
+    function mk(){ const r=new SR2(); r.lang=(LANGS[$("soloFrom").value]||{}).stt||"en-US"; r.interimResults=true; r.continuous=true;
+      r.onresult=ev=>{ let it=""; for(let i=ev.resultIndex;i<ev.results.length;i++){ const t=ev.results[i][0].transcript; if(ev.results[i].isFinal) fin+=t+" "; else it+=t; } $("soloOrig").textContent=(fin||it); };
+      r.onerror=e=>{ hold=false; m.classList.remove("rec"); $("soloStatus").className="status"; $("soloStatus").textContent=(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="network")?"Το μικρόφωνο θέλει https — ή γράψε & Μετάφρασε.":"Σφάλμα μικροφώνου — γράψε & Μετάφρασε."; };
+      return r; }
+    function st(){ if(hold)return; hold=true; fin=""; $("soloOrig").textContent=""; $("soloTrans").textContent="—"; try{ rec=mk(); rec.start(); m.classList.add("rec"); $("soloStatus").className="status rec"; $("soloStatus").textContent="● Ακούω…"; }catch(e){ hold=false; } }
+    function sp(){ if(!hold)return; hold=false; m.classList.remove("rec"); $("soloStatus").className="status"; try{ rec&&rec.stop(); }catch(e){}
+      setTimeout(()=>{ const t=fin.trim(); if(t) soloRun(t); else $("soloStatus").textContent="Κράτα πατημένο & μίλα"; },300); }
+    m.addEventListener("pointerdown",e=>{ e.preventDefault(); st(); });
+    m.addEventListener("pointerup",e=>{ e.preventDefault(); sp(); });
+    m.addEventListener("pointerleave",()=>{ if(hold) sp(); });
+  })();
+  $("soloBack").onclick=goHome;
+
 })();
 </script>
 </body>
