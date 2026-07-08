@@ -153,22 +153,34 @@
     if($("lisLang")){ $("lisLang").innerHTML=opts; $("lisLang").value="en"; }
   }
   fillLangs();
-  const BROKER = "wss://broker.hivemq.com:8884/mqtt";
+  const BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
   const TOPIC = code => "speakeasy/tour/"+code;
 
-  let client=null, role=null, room=null, myLang="en", lastTrans="";
+  let client=null, role=null, room=null, myLang="en", lastTrans="", brokerIdx=0, connTimer=null;
 
-  // ---- MQTT connect ----
+  // ---- MQTT connect (με εφεδρικούς servers) ----
   function connect(){
-    try{
-      client = mqtt.connect(BROKER, { clientId: "spk_"+Math.random().toString(16).slice(2), reconnectPeriod: 2000 });
-      client.on("connect", ()=>{ setConn(true); if(role==="listener" && room){ client.subscribe(TOPIC(room)); } });
-      client.on("reconnect", ()=>setConn(false));
-      client.on("close", ()=>setConn(false));
-      client.on("message", (t,payload)=>{ try{ onMessage(JSON.parse(payload.toString())); }catch(e){} });
-    }catch(e){ setConn(false); }
+    if(typeof mqtt === "undefined"){ setConnState("err","χωρίς δίκτυο"); return; }
+    brokerIdx=0; tryBroker();
   }
-  function setConn(ok){ const c=$("conn"); c.textContent = ok?"συνδεδεμένο":"σύνδεση…"; c.className="conn"+(ok?" ok":""); }
+  function tryBroker(){
+    const url = BROKERS[brokerIdx];
+    if(!url){ setConnState("err","αποτυχία σύνδεσης"); return; }
+    setConnState("wait","σύνδεση…");
+    try{
+      client = mqtt.connect(url, { clientId:"se_"+Math.random().toString(16).slice(2), reconnectPeriod:0, connectTimeout:7000 });
+      connTimer = setTimeout(()=>{ try{ client.end(true); }catch(e){} brokerIdx++; tryBroker(); }, 7000);
+      client.on("connect", ()=>{ clearTimeout(connTimer); setConnState("ok","συνδεδεμένο"); if(role==="listener" && room){ client.subscribe(TOPIC(room)); } });
+      client.on("message", (t,payload)=>{ try{ onMessage(JSON.parse(payload.toString())); }catch(e){} });
+      client.on("error", ()=>{});
+      client.on("close", ()=>{ /* trial phase handles fallback */ });
+    }catch(e){ clearTimeout(connTimer); brokerIdx++; setTimeout(tryBroker, 400); }
+  }
+  function setConnState(state, label){
+    const c=$("conn"); c.textContent=label;
+    c.className="conn"+(state==="ok"?" ok":"");
+  }
+  function setConn(ok){ setConnState(ok?"ok":"wait", ok?"συνδεδεμένο":"σύνδεση…"); }
 
   // ---- Role selection ----
   $("beSpeaker").onclick=()=>{ role="speaker"; room=String(Math.floor(1000+Math.random()*9000)); $("roomCode").textContent=room; fillLangs(); show("speakerScreen"); connect(); };
