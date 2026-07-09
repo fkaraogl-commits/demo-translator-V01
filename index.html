@@ -70,7 +70,7 @@
         <div class="role" id="beSpeaker"><div class="ic">🎙️</div><div><div class="t">Δωμάτιο — Ομιλητής</div><div class="d">Δημιουργώ δωμάτιο & εκπέμπω</div></div></div>
         <div class="role" id="beListener"><div class="ic">🎧</div><div><div class="t">Δωμάτιο — Ακροατής</div><div class="d">Μπαίνω με κωδικό & ακούω</div></div></div>
       </div>
-      <div id="diag" style="margin-top:14px; font-size:12px; color:var(--muted); background:var(--lilac2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; line-height:1.6;">Διαγνωστικά <b>v5</b>: <b id="diagLib">βιβλιοθήκη…</b> · <b id="diagNet">δίκτυο: —</b></div>
+      <div id="diag" style="margin-top:14px; font-size:12px; color:var(--muted); background:var(--lilac2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; line-height:1.6;">Διαγνωστικά <b>v6</b>: <b id="diagLib">βιβλιοθήκη…</b> · <b id="diagNet">δίκτυο: —</b></div>
     </section>
 
     <!-- SOLO (απλή μετάφραση) -->
@@ -289,16 +289,16 @@
   const spkMic=$("spkMic");
   if(!SR){ $("spkStatus").textContent="Το μικρόφωνο δεν υποστηρίζεται εδώ — γράψε & στείλε."; }
   else{
-    let recog=null, holding=false, finalText="";
+    let recog=null, holding=false, finalText="", spkInterim="";
     function mk(){ const r=new SR(); r.lang = (LANGS[$("spkLang").value]||{}).stt || "en-US"; r.interimResults=true; r.continuous=true;
-      r.onresult=ev=>{ let itm=""; for(let i=ev.resultIndex;i<ev.results.length;i++){ const t=ev.results[i][0].transcript; if(ev.results[i].isFinal) finalText+=t+" "; else itm+=t; } $("spkStatus").textContent="● "+(finalText||itm); };
+      r.onresult=ev=>{ let full="", itm=""; for(let i=0;i<ev.results.length;i++){ const t=ev.results[i][0].transcript; if(ev.results[i].isFinal) full+=t+" "; else itm+=t; } finalText=full; spkInterim=itm; $("spkStatus").textContent="● "+((full+itm).trim()||"Ακούω…"); };
       r.onerror=e=>{ holding=false; spkMic.classList.remove("rec"); $("spkStatus").className="status";
         if(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="network"){ $("spkStatus").textContent="Το μικρόφωνο θέλει https (online) — τοπικά χρησιμοποίησε «γράψε & στείλε»."; }
         else { $("spkStatus").textContent="Σφάλμα μικροφώνου — γράψε & στείλε."; } };
       return r; }
-    function st(){ if(holding)return; holding=true; finalText=""; try{ recog=mk(); recog.start(); spkMic.classList.add("rec"); $("spkStatus").className="status rec"; $("spkStatus").textContent="● Ακούω…"; }catch(e){ holding=false; } }
+    function st(){ if(holding)return; holding=true; finalText=""; spkInterim=""; try{ recog=mk(); recog.start(); spkMic.classList.add("rec"); $("spkStatus").className="status rec"; $("spkStatus").textContent="● Ακούω…"; }catch(e){ holding=false; } }
     function sp(){ if(!holding)return; holding=false; spkMic.classList.remove("rec"); $("spkStatus").className="status"; try{ recog&&recog.stop(); }catch(e){}
-      setTimeout(()=>{ const t=finalText.trim(); if(t){ publish(t, $("spkLang").value); $("spkStatus").textContent="Στάλθηκε ✓"; } else $("spkStatus").textContent="Κράτα πατημένο & μίλα"; },300); }
+      setTimeout(()=>{ const t=(finalText||spkInterim).trim(); if(t){ publish(t, $("spkLang").value); $("spkStatus").textContent="Στάλθηκε ✓"; } else $("spkStatus").textContent="Κράτα πατημένο & μίλα"; },300); }
     spkMic.addEventListener("pointerdown",e=>{ e.preventDefault(); st(); });
     spkMic.addEventListener("pointerup",e=>{ e.preventDefault(); sp(); });
     spkMic.addEventListener("pointerleave",()=>{ if(holding) sp(); });
@@ -351,14 +351,14 @@
     const SR2 = window.SpeechRecognition || window.webkitSpeechRecognition;
     const m=$("soloMic");
     if(!SR2){ m.classList.add("disabled"); $("soloStatus").textContent="Μικρόφωνο μη διαθέσιμο εδώ — γράψε & Μετάφρασε."; return; }
-    let rec=null, hold=false, fin="";
+    let rec=null, hold=false, fin="", soloInterim="";
     function mk(){ const r=new SR2(); r.lang=(LANGS[$("soloFrom").value]||{}).stt||"en-US"; r.interimResults=true; r.continuous=true;
-      r.onresult=ev=>{ let it=""; for(let i=ev.resultIndex;i<ev.results.length;i++){ const t=ev.results[i][0].transcript; if(ev.results[i].isFinal) fin+=t+" "; else it+=t; } $("soloOrig").textContent=(fin||it); };
+      r.onresult=ev=>{ let full="", it=""; for(let i=0;i<ev.results.length;i++){ const t=ev.results[i][0].transcript; if(ev.results[i].isFinal) full+=t+" "; else it+=t; } fin=full; soloInterim=it; $("soloOrig").textContent=(full+it).trim()||"…"; };
       r.onerror=e=>{ hold=false; m.classList.remove("rec"); $("soloStatus").className="status"; $("soloStatus").textContent=(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="network")?"Το μικρόφωνο θέλει https — ή γράψε & Μετάφρασε.":"Σφάλμα μικροφώνου — γράψε & Μετάφρασε."; };
       return r; }
-    function st(){ if(hold)return; hold=true; fin=""; $("soloOrig").textContent=""; $("soloTrans").textContent="—"; try{ rec=mk(); rec.start(); m.classList.add("rec"); $("soloStatus").className="status rec"; $("soloStatus").textContent="● Ακούω…"; }catch(e){ hold=false; } }
+    function st(){ if(hold)return; hold=true; fin=""; soloInterim=""; $("soloOrig").textContent=""; $("soloTrans").textContent="—"; try{ rec=mk(); rec.start(); m.classList.add("rec"); $("soloStatus").className="status rec"; $("soloStatus").textContent="● Ακούω…"; }catch(e){ hold=false; } }
     function sp(){ if(!hold)return; hold=false; m.classList.remove("rec"); $("soloStatus").className="status"; try{ rec&&rec.stop(); }catch(e){}
-      setTimeout(()=>{ const t=fin.trim(); if(t) soloRun(t); else $("soloStatus").textContent="Κράτα πατημένο & μίλα"; },300); }
+      setTimeout(()=>{ const t=(fin||soloInterim).trim(); if(t) soloRun(t); else $("soloStatus").textContent="Κράτα πατημένο & μίλα"; },300); }
     m.addEventListener("pointerdown",e=>{ e.preventDefault(); st(); });
     m.addEventListener("pointerup",e=>{ e.preventDefault(); sp(); });
     m.addEventListener("pointerleave",()=>{ if(hold) sp(); });
