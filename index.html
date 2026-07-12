@@ -70,7 +70,7 @@
         <div class="role" id="beSpeaker"><div class="ic">🎙️</div><div><div class="t">Δωμάτιο — Ομιλητής</div><div class="d">Δημιουργώ δωμάτιο & εκπέμπω</div></div></div>
         <div class="role" id="beListener"><div class="ic">🎧</div><div><div class="t">Δωμάτιο — Ακροατής</div><div class="d">Μπαίνω με κωδικό & ακούω</div></div></div>
       </div>
-      <div id="diag" style="margin-top:14px; font-size:12px; color:var(--muted); background:var(--lilac2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; line-height:1.6;">Διαγνωστικά <b>v9</b>: <b id="diagLib">βιβλιοθήκη…</b> · <b id="diagNet">δίκτυο: —</b></div>
+      <div id="diag" style="margin-top:14px; font-size:12px; color:var(--muted); background:var(--lilac2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; line-height:1.6;">Διαγνωστικά <b>v10</b>: <b id="diagLib">βιβλιοθήκη…</b> · <b id="diagNet">δίκτυο: —</b></div>
     </section>
 
     <!-- SOLO (απλή μετάφραση) -->
@@ -86,7 +86,7 @@
       <div class="bubble tgt" style="margin-top:10px"><div class="tag">Μετάφραση</div><div class="txt" id="soloTrans">—</div></div>
       <button class="btn ghost" id="soloReplay" style="margin-top:12px">▶ Άκουσε ξανά</button>
       <label style="display:flex; align-items:center; gap:8px; justify-content:center; margin-top:6px; font-size:12px; color:var(--muted); text-transform:none; letter-spacing:0; font-weight:600; cursor:pointer;">
-        <input type="checkbox" id="soloAuto" style="width:auto; margin:0;"> Αυτόματη μετάφραση (χωρίς έλεγχο)
+        <input type="checkbox" id="soloAuto" checked style="width:auto; margin:0;"> Αυτόματη μετάφραση (χωρίς έλεγχο)
       </label>
       <div class="row" style="margin-top:12px">
         <input id="soloType" placeholder="Μίλα και το κείμενο θα εμφανιστεί εδώ για διόρθωση">
@@ -117,7 +117,7 @@
       <div class="status" id="spkStatus">Κράτα πατημένο & μίλα</div>
 
       <label style="display:flex; align-items:center; gap:8px; justify-content:center; margin-top:6px; font-size:12px; color:var(--muted); text-transform:none; letter-spacing:0; font-weight:600; cursor:pointer;">
-        <input type="checkbox" id="spkAuto" style="width:auto; margin:0;"> Αυτόματη αποστολή (χωρίς έλεγχο)
+        <input type="checkbox" id="spkAuto" checked style="width:auto; margin:0;"> Αυτόματη αποστολή (χωρίς έλεγχο)
       </label>
 
       <div style="margin-top:10px">
@@ -343,7 +343,8 @@
         if(!t){ $("spkStatus").textContent="Κράτα πατημένο & μίλα"; return; }
         if($("spkAuto").checked){
           publish(t, $("spkLang").value);
-          $("spkStatus").textContent="Στάλθηκε ✓";
+          $("spkType").value = t;              // μένει διαθέσιμο για διόρθωση & επαναποστολή
+          $("spkStatus").textContent="Στάλθηκε ✓ — μπορείς να διορθώσεις & να ξαναστείλεις";
         } else {
           const box=$("spkType");
           box.value = t;                       // βάλ' το για έλεγχο/διόρθωση
