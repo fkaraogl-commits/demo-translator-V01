@@ -70,7 +70,7 @@
         <div class="role" id="beSpeaker"><div class="ic">🎙️</div><div><div class="t">Δωμάτιο — Ομιλητής</div><div class="d">Δημιουργώ δωμάτιο & εκπέμπω</div></div></div>
         <div class="role" id="beListener"><div class="ic">🎧</div><div><div class="t">Δωμάτιο — Ακροατής</div><div class="d">Μπαίνω με κωδικό & ακούω</div></div></div>
       </div>
-      <div id="diag" style="margin-top:14px; font-size:12px; color:var(--muted); background:var(--lilac2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; line-height:1.6;">Διαγνωστικά <b>v10</b>: <b id="diagLib">βιβλιοθήκη…</b> · <b id="diagNet">δίκτυο: —</b></div>
+      <div id="diag" style="margin-top:14px; font-size:12px; color:var(--muted); background:var(--lilac2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; line-height:1.6;">Διαγνωστικά <b>v12</b>: <b id="diagLib">βιβλιοθήκη…</b> · <b id="diagNet">δίκτυο: —</b></div>
     </section>
 
     <!-- SOLO (απλή μετάφραση) -->
@@ -85,11 +85,8 @@
       <div class="bubble" style="margin-top:8px"><div class="tag">Εσύ είπες</div><div class="txt" id="soloOrig">—</div></div>
       <div class="bubble tgt" style="margin-top:10px"><div class="tag">Μετάφραση</div><div class="txt" id="soloTrans">—</div></div>
       <button class="btn ghost" id="soloReplay" style="margin-top:12px">▶ Άκουσε ξανά</button>
-      <label style="display:flex; align-items:center; gap:8px; justify-content:center; margin-top:6px; font-size:12px; color:var(--muted); text-transform:none; letter-spacing:0; font-weight:600; cursor:pointer;">
-        <input type="checkbox" id="soloAuto" checked style="width:auto; margin:0;"> Αυτόματη μετάφραση (χωρίς έλεγχο)
-      </label>
       <div class="row" style="margin-top:12px">
-        <input id="soloType" placeholder="Μίλα και το κείμενο θα εμφανιστεί εδώ για διόρθωση">
+        <input id="soloType" placeholder="…ή γράψε & πάτα Μετάφρασε">
       </div>
       <button class="btn primary" id="soloSend" style="margin-top:8px">Μετάφρασε</button>
       <button class="btn ghost" id="soloBack" style="margin-top:6px">← Πίσω</button>
@@ -114,19 +111,25 @@
         </select>
       </div>
       <button class="mic" id="spkMic">🎙️</button>
-      <div class="status" id="spkStatus">Κράτα πατημένο & μίλα</div>
+      <div class="status" id="spkStatus">Κράτα πατημένο & μίλα — στέλνεται αυτόματα</div>
 
-      <label style="display:flex; align-items:center; gap:8px; justify-content:center; margin-top:6px; font-size:12px; color:var(--muted); text-transform:none; letter-spacing:0; font-weight:600; cursor:pointer;">
-        <input type="checkbox" id="spkAuto" checked style="width:auto; margin:0;"> Αυτόματη αποστολή (χωρίς έλεγχο)
-      </label>
+      <div class="bubble" style="margin-top:10px"><div class="tag">Τελευταίο που στάλθηκε (διορθωμένο αυτόματα)</div><div class="txt" id="spkSent">—</div></div>
 
-      <div style="margin-top:10px">
-        <label>Έλεγξε &amp; διόρθωσε πριν στείλεις</label>
-        <textarea id="spkType" rows="3" placeholder="Μίλα και το κείμενο θα εμφανιστεί εδώ για διόρθωση — ή γράψε απευθείας." style="width:100%; margin-top:6px; padding:12px; border:1px solid var(--line); border-radius:10px; font-size:17px; font-family:inherit; line-height:1.4; resize:vertical; min-height:96px;"></textarea>
+      <div style="margin-top:12px">
+        <label>Χειροκίνητη αποστολή (προαιρετικά)</label>
+        <textarea id="spkType" rows="2" placeholder="Γράψε εδώ αν θες να στείλεις κείμενο με το χέρι." style="width:100%; margin-top:6px; padding:12px; border:1px solid var(--line); border-radius:10px; font-size:16px; font-family:inherit; line-height:1.4; resize:vertical; min-height:64px;"></textarea>
+        <button class="btn primary" id="spkSend" style="margin-top:8px">Στείλε</button>
       </div>
-      <button class="btn primary" id="spkSend" style="margin-top:8px">Στείλε</button>
-      <div class="bubble" style="margin-top:12px"><div class="tag">Τελευταίο που στάλθηκε</div><div class="txt" id="spkSent">—</div></div>
-      <button class="btn ghost" id="spkBack" style="margin-top:10px">← Αλλαγή ρόλου</button>
+
+      <details style="margin-top:14px; border:1px solid var(--line); border-radius:12px; padding:10px 14px; background:var(--lilac2);">
+        <summary style="cursor:pointer; font-weight:700; color:var(--purple); font-size:14px;">📖 Γλωσσάρι αυτόματης διόρθωσης</summary>
+        <p class="sub" style="margin-top:8px">Μία ανά γραμμή, με τη μορφή <b>λάθος =&gt; σωστό</b>. Εφαρμόζεται αυτόματα σε ό,τι λες.</p>
+        <textarea id="glossBox" rows="5" placeholder="ερεχθειο => Ερέχθειο" style="width:100%; margin-top:6px; padding:10px; border:1px solid var(--line); border-radius:10px; font-size:15px; font-family:monospace; line-height:1.5; resize:vertical;"></textarea>
+        <button class="btn ghost" id="glossSave" style="margin-top:8px">Αποθήκευση γλωσσαρίου</button>
+        <div class="sub" id="glossStatus" style="margin-top:6px; color:var(--berry); font-weight:600;"></div>
+      </details>
+
+      <button class="btn ghost" id="spkBack" style="margin-top:12px">← Αλλαγή ρόλου</button>
     </section>
 
     <!-- LISTENER -->
@@ -243,7 +246,7 @@
 
   // ---- Role selection ----
   $("beSolo").onclick=()=>{ role="solo"; fillLangs(); show("soloScreen"); };
-  $("beSpeaker").onclick=()=>{ role="speaker"; room=String(Math.floor(1000+Math.random()*9000)); $("roomCode").textContent=room; fillLangs(); show("speakerScreen"); connect(); };
+  $("beSpeaker").onclick=()=>{ role="speaker"; room=String(Math.floor(1000+Math.random()*9000)); $("roomCode").textContent=room; fillLangs(); loadGlossary(); show("speakerScreen"); connect(); };
   $("beListener").onclick=()=>{ role="listener"; fillLangs(); show("listenerScreen"); };
   function show(id){
     ["roleScreen","soloScreen","speakerScreen","listenerScreen"].forEach(s=>$(s).classList.toggle("hide", s!==id));
@@ -270,6 +273,55 @@
   // ---- Translation (MyMemory, free) ----
   // Android: το continuous mode είναι σπασμένο στο Chromium (γνωστό bug) → το απενεργοποιούμε
   const IS_ANDROID = /Android/i.test(navigator.userAgent);
+
+  // ---- ΑΥΤΟΜΑΤΗ ΔΙΟΡΘΩΣΗ ----
+  // Γλωσσάρι: "λάθος => σωστό" (μία ανά γραμμή). Αποθηκεύεται στη συσκευή.
+  let GLOSSARY = [];
+  function loadGlossary(){
+    let raw="";
+    try{ raw = localStorage.getItem("se_glossary") || ""; }catch(e){}
+    if(!raw){
+      raw = "ερεχθειο => Ερέχθειο\nπαρθενωνας => Παρθενώνας\nακροπολη => Ακρόπολη";
+    }
+    if($("glossBox")) $("glossBox").value = raw;
+    parseGlossary(raw);
+  }
+  function parseGlossary(raw){
+    GLOSSARY = raw.split("\n").map(l=>l.split("=>")).filter(p=>p.length===2)
+      .map(p=>({from:p[0].trim(), to:p[1].trim()})).filter(p=>p.from);
+  }
+  function saveGlossary(){
+    const raw = $("glossBox").value;
+    try{ localStorage.setItem("se_glossary", raw); }catch(e){}
+    parseGlossary(raw);
+    $("glossStatus").textContent = "Αποθηκεύτηκε ✓ (" + GLOSSARY.length + " όροι)";
+    setTimeout(()=>{ $("glossStatus").textContent=""; }, 2500);
+  }
+  function esc(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); }
+  // Όριο λέξης που δουλεύει και με ελληνικά (το \b της JS είναι μόνο για λατινικά)
+  const WB = "(^|[^\\p{L}\\p{N}])";
+  const WE = "(?![\\p{L}\\p{N}])";
+
+  // Η κύρια συνάρτηση αυτόματης διόρθωσης — τρέχει μόνη της πριν την αποστολή
+  function autoCorrect(text){
+    if(!text) return "";
+    let s = dedupe(text);                       // 1) καθάρισε επαναλήψεις
+    for(const g of GLOSSARY){                   // 2) εφάρμοσε το γλωσσάρι
+      try{
+        const re = new RegExp(WB + esc(g.from) + WE, "giu");
+        s = s.replace(re, (m, p1)=> p1 + g.to);
+      }catch(e){
+        try{ s = s.split(g.from).join(g.to); }catch(e2){}
+      }
+    }
+    s = s.replace(/\s+/g," ").trim();           // 3) καθάρισε κενά
+    s = s.replace(/\s+([,.;!?·])/g,"$1");       // κενό πριν από στίξη
+    if(s){                                       // 4) κεφαλαίο αρχικό
+      s = s.charAt(0).toUpperCase() + s.slice(1);
+      if(!/[.!?;·]$/.test(s)) s += ".";          // 5) τελική στίξη
+    }
+    return s;
+  }
 
   // ---- Καθαρισμός επαναλήψεων (bug αναγνώρισης σε κάποια Android/Samsung) ----
   function dedupe(text){
@@ -315,7 +367,8 @@
     client.publish(TOPIC(room), JSON.stringify({ text:text.trim(), src, name }));
     $("spkSent").textContent = text.trim();
   }
-  $("spkSend").onclick=()=>{ const v=$("spkType").value; if(v.trim()){ publish(v, $("spkLang").value); $("spkType").value=""; $("spkStatus").textContent="Στάλθηκε ✓"; $("spkStatus").className="status"; } };
+  $("glossSave").onclick=saveGlossary;
+  $("spkSend").onclick=()=>{ const v=$("spkType").value; const t=autoCorrect(v); if(t){ publish(t, $("spkLang").value); $("spkType").value=""; $("spkStatus").textContent="Στάλθηκε ✓"; $("spkStatus").className="status"; } };
   $("spkType").addEventListener("keydown",e=>{ if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); $("spkSend").click(); } });
 
   // speaker STT (browser)
@@ -339,19 +392,11 @@
     function st(){ if(holding)return; holding=true; finalText=""; spkInterim=""; try{ recog=mk(); recog.start(); spkMic.classList.add("rec"); $("spkStatus").className="status rec"; $("spkStatus").textContent="● Ακούω…"; }catch(e){ holding=false; } }
     function sp(){ if(!holding)return; holding=false; spkMic.classList.remove("rec"); $("spkStatus").className="status"; try{ recog&&recog.stop(); }catch(e){}
       setTimeout(()=>{
-        const t=dedupe((finalText||spkInterim));
-        if(!t){ $("spkStatus").textContent="Κράτα πατημένο & μίλα"; return; }
-        if($("spkAuto").checked){
-          publish(t, $("spkLang").value);
-          $("spkType").value = t;              // μένει διαθέσιμο για διόρθωση & επαναποστολή
-          $("spkStatus").textContent="Στάλθηκε ✓ — μπορείς να διορθώσεις & να ξαναστείλεις";
-        } else {
-          const box=$("spkType");
-          box.value = t;                       // βάλ' το για έλεγχο/διόρθωση
-          box.focus();
-          try{ box.setSelectionRange(box.value.length, box.value.length); }catch(e){}
-          $("spkStatus").textContent="Έλεγξε το κείμενο και πάτα «Στείλε»";
-        }
+        const t = autoCorrect(finalText || spkInterim);   // αυτόματη διόρθωση
+        if(!t){ $("spkStatus").textContent="Κράτα πατημένο & μίλα — στέλνεται αυτόματα"; return; }
+        publish(t, $("spkLang").value);                    // αυτόματη αποστολή
+        $("spkStatus").textContent="Στάλθηκε ✓";
+        setTimeout(()=>{ $("spkStatus").textContent="Κράτα πατημένο & μίλα — στέλνεται αυτόματα"; }, 1800);
       },300); }
     spkMic.addEventListener("pointerdown",e=>{ e.preventDefault(); st(); });
     spkMic.addEventListener("pointerup",e=>{ e.preventDefault(); sp(); });
@@ -419,10 +464,8 @@
     function st(){ if(hold)return; hold=true; fin=""; soloInterim=""; $("soloOrig").textContent=""; $("soloTrans").textContent="—"; try{ rec=mk(); rec.start(); m.classList.add("rec"); $("soloStatus").className="status rec"; $("soloStatus").textContent="● Ακούω…"; }catch(e){ hold=false; } }
     function sp(){ if(!hold)return; hold=false; m.classList.remove("rec"); $("soloStatus").className="status"; try{ rec&&rec.stop(); }catch(e){}
       setTimeout(()=>{
-        const t=dedupe((fin||soloInterim));
-        if(!t){ $("soloStatus").textContent="Κράτα πατημένο & μίλα"; return; }
-        if($("soloAuto") && $("soloAuto").checked){ soloRun(t); }
-        else { const box=$("soloType"); box.value=t; box.focus(); try{ box.setSelectionRange(box.value.length, box.value.length); }catch(e){} $("soloStatus").textContent="Έλεγξε το κείμενο και πάτα «Μετάφρασε»"; }
+        const t = autoCorrect(fin || soloInterim);
+        if(t) soloRun(t); else $("soloStatus").textContent="Κράτα πατημένο & μίλα";
       },300); }
     m.addEventListener("pointerdown",e=>{ e.preventDefault(); st(); });
     m.addEventListener("pointerup",e=>{ e.preventDefault(); sp(); });
