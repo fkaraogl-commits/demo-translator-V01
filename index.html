@@ -57,7 +57,10 @@
       <button id="backBtn" class="hide" style="background:#3a2450; color:#E68FCF; border:none; width:34px; height:34px; border-radius:50%; font-size:18px; cursor:pointer">←</button>
       <div class="brand">SPEAK<span>EASY</span><small>TOUR ROOM</small></div>
     </div>
-    <div class="conn" id="conn">σύνδεση…</div>
+    <div style="display:flex; align-items:center; gap:6px">
+      <div class="conn" id="wl">οθόνη: —</div>
+      <div class="conn" id="conn">σύνδεση…</div>
+    </div>
   </header>
 
   <main>
@@ -70,7 +73,7 @@
         <div class="role" id="beSpeaker"><div class="ic">🎙️</div><div><div class="t">Δωμάτιο — Ομιλητής</div><div class="d">Δημιουργώ δωμάτιο & εκπέμπω</div></div></div>
         <div class="role" id="beListener"><div class="ic">🎧</div><div><div class="t">Δωμάτιο — Ακροατής</div><div class="d">Μπαίνω με κωδικό & ακούω</div></div></div>
       </div>
-      <div id="diag" style="margin-top:14px; font-size:12px; color:var(--muted); background:var(--lilac2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; line-height:1.6;">Διαγνωστικά <b>v12</b>: <b id="diagLib">βιβλιοθήκη…</b> · <b id="diagNet">δίκτυο: —</b></div>
+      <div id="diag" style="margin-top:14px; font-size:12px; color:var(--muted); background:var(--lilac2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; line-height:1.6;">Διαγνωστικά <b>v13</b>: <b id="diagLib">βιβλιοθήκη…</b> · <b id="diagNet">δίκτυο: —</b></div>
     </section>
 
     <!-- SOLO (απλή μετάφραση) -->
@@ -244,6 +247,47 @@
   }
   function setConn(ok){ setConnState(ok?"ok":"wait", ok?"συνδεδεμένο":"σύνδεση…"); }
 
+  // ---- Screen Wake Lock: κρατάει την οθόνη αναμμένη ΟΣΟ χρησιμοποιείται το app ----
+  // Χωρίς αυτό, όταν σβήνει η οθόνη το Android παγώνει τη σελίδα:
+  // σταματά το SpeechRecognition, σιωπά το TTS και πέφτει το MQTT.
+  // Με αδράνεια > IDLE_MS, αποδεσμεύουμε το lock και η οθόνη σβήνει κανονικά.
+  const IDLE_MS = 5*60*1000;   // <<< 5 λεπτά — άλλαξέ το εδώ αν θες
+  let wakeLock = null, idleTimer = null;
+
+  function setWL(state, label){
+    const w=$("wl"); if(!w) return;
+    w.textContent = label;
+    w.className = "conn" + (state==="ok" ? " ok" : "");
+  }
+  async function keepAwake(){
+    if(!("wakeLock" in navigator)){ setWL("wait","οθόνη: μη διαθέσιμο"); return; }
+    if(wakeLock) return;
+    try{
+      wakeLock = await navigator.wakeLock.request("screen");
+      setWL("ok","οθόνη: ενεργή ✓");
+      wakeLock.onrelease = ()=>{ wakeLock=null; setWL("wait","οθόνη: —"); };
+    }catch(e){
+      wakeLock=null; setWL("wait","οθόνη: απέτυχε");
+    }
+  }
+  async function releaseAwake(label){
+    try{ if(wakeLock){ wakeLock.onrelease=null; await wakeLock.release(); } }catch(e){}
+    wakeLock=null; setWL("wait", label || "οθόνη: —");
+  }
+  // Κάθε δραστηριότητα ξαναρχίζει το χρονόμετρο. Σιωπή IDLE_MS → αφήνουμε την οθόνη να σβήσει.
+  function activity(){
+    if(!role) return;
+    clearTimeout(idleTimer);
+    if(!wakeLock) keepAwake();
+    idleTimer = setTimeout(()=>{ releaseAwake("οθόνη: αδράνεια"); }, IDLE_MS);
+  }
+  function stopAwake(){ clearTimeout(idleTimer); releaseAwake(); }
+  ["pointerdown","keydown"].forEach(ev=> document.addEventListener(ev, activity, {passive:true}));
+  // Το Android αποδεσμεύει το lock όταν φύγεις από την καρτέλα — το ξαναζητάμε στην επιστροφή
+  document.addEventListener("visibilitychange", ()=>{
+    if(document.visibilityState==="visible" && role && !wakeLock) activity();
+  });
+
   // ---- Role selection ----
   $("beSolo").onclick=()=>{ role="solo"; fillLangs(); show("soloScreen"); };
   $("beSpeaker").onclick=()=>{ role="speaker"; room=String(Math.floor(1000+Math.random()*9000)); $("roomCode").textContent=room; fillLangs(); loadGlossary(); show("speakerScreen"); connect(); };
@@ -251,6 +295,8 @@
   function show(id){
     ["roleScreen","soloScreen","speakerScreen","listenerScreen"].forEach(s=>$(s).classList.toggle("hide", s!==id));
     $("backBtn").classList.toggle("hide", id==="roleScreen");
+    // ζητάμε το lock μέσα στο κλικ του χρήστη — το API το απαιτεί
+    if(id!=="roleScreen") activity(); else stopAwake();
   }
   function goHome(){
     try{ if(client){ client.end(true); } }catch(e){}
@@ -418,6 +464,7 @@
 
   async function onMessage(msg){
     if(role!=="listener") return;
+    activity();   // εισερχόμενο μήνυμα = δραστηριότητα: ο ακροατής στον πομπό δεν κοιμάται όσο μιλά ο ξεναγός
     $("lisWho").textContent = (msg.name || "Ομιλητής") + " είπε";
     $("lisOrig").textContent = msg.text;
     $("lisStatus").textContent="Μετάφραση…"; $("lisStatus").className="status busy";
